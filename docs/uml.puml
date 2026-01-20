@@ -1,0 +1,51 @@
+@startuml
+package "tn.isg.economics.model" {
+  class ExportData <<record>>
+  class PricePrediction <<record>>
+  enum ProductType
+  enum MarketIndicator
+  enum PredictionStatus
+}
+
+package "tn.isg.economics.repository" {
+  interface ExportDataRepository
+  class CsvExportDataRepository
+  ExportDataRepository <|.. CsvExportDataRepository
+}
+
+package "tn.isg.economics.service" {
+  interface PredictionService
+  interface ReportGenerator
+  class EconomicIntelligenceService
+  PredictionService <-- EconomicIntelligenceService
+  ReportGenerator <-- EconomicIntelligenceService
+}
+
+package "tn.isg.economics.ai" {
+  abstract class BaseAIModel
+  class DjlHeuristicPredictionService
+  class OnnxRuntimePredictionService
+  class LLMReportService
+  PredictionService <|.. BaseAIModel
+  BaseAIModel <|-- DjlHeuristicPredictionService
+  BaseAIModel <|-- OnnxRuntimePredictionService
+  ReportGenerator <|.. LLMReportService
+}
+
+package "tn.isg.economics.dashboard" {
+  interface DashboardView
+  class ConsoleDashboardView
+  class DashboardController
+  interface StatisticsService
+  class DefaultStatisticsService
+
+  DashboardView <|.. ConsoleDashboardView
+  StatisticsService <|.. DefaultStatisticsService
+
+  ExportDataRepository <-- DashboardController
+  EconomicIntelligenceService <-- DashboardController
+  StatisticsService <-- DashboardController
+  DashboardView <-- DashboardController
+}
+
+@enduml
